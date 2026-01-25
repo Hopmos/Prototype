@@ -4,6 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Futures Trading - Smart Investments</title>
+
+    <!-- === PWA & optimization meta tags === -->
+    <meta name="description" content="Futures Trading - Maximize your returns with proven investment strategies">
+    <meta name="theme-color" content="#1e3c72">
+    <meta name="background-color" content="#f5f7fa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Futures Trading">
+
+    <!-- Replace these with your actual icon files (at least 192×192 and 512×512) -->
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="/manifest.json">
+
     <style>
         * {
             margin: 0;
@@ -838,18 +855,16 @@
     <div id="online-popup"></div>
 
     <script>
-        // Random names array (unchanged)
+        // Random names array
         const names = [
             "Liam", "Noah", "Oliver", "Theodore", "James", "Henry", "Mateo", "Elijah", "Lucas", "William",
             "Olivia", "Emma", "Amelia", "Charlotte", "Mia", "Sophia", "Isabella", "Evelyn", "Ava", "Sofia"
         ];
 
-        // Generate random number
         function getRandomNumber(min, max) {
             return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
-        // Generate withdrawal chain
         function generateWithdrawalChain() {
             const chainLength = getRandomNumber(5, 10);
             const uniqueNames = names.sort(() => 0.5 - Math.random()).slice(0, chainLength);
@@ -862,17 +877,13 @@
             return chain.slice(0, -2);
         }
 
-        // Update marquee
         function updateMarquee() {
             const marquee = document.getElementById('withdrawal-marquee');
             if (marquee) {
                 marquee.textContent = generateWithdrawalChain();
-            } else {
-                console.error('Marquee element not found');
             }
         }
 
-        // Online users pop-up
         function showOnlinePopup() {
             const popup = document.getElementById('online-popup');
             if (popup) {
@@ -882,301 +893,193 @@
                 setTimeout(() => {
                     popup.style.display = 'none';
                 }, 3000);
-            } else {
-                console.error('Online popup element not found');
             }
         }
 
-        // Toggle auth buttons
         function toggleAuthButtons() {
-            try {
-                const authButtons = document.getElementById('authButtons');
-                if (!authButtons) {
-                    console.error('authButtons element not found');
-                    return;
-                }
-                console.log('toggleAuthButtons called, current display:', authButtons.style.display);
-                if (authButtons.style.display === 'flex') {
-                    authButtons.style.display = 'none';
+            const authButtons = document.getElementById('authButtons');
+            if (authButtons) {
+                if (authButtons.classList.contains('show')) {
                     authButtons.classList.remove('show');
                 } else {
-                    authButtons.style.display = 'flex';
                     authButtons.classList.add('show');
                 }
-                console.log('After toggle, display:', authButtons.style.display, 'show class:', authButtons.classList.contains('show'));
-            } catch (error) {
-                console.error('Error in toggleAuthButtons:', error);
             }
         }
         
-        // Toggle investment dropdown
         function toggleDropdown(dropdownId) {
-            try {
-                const dropdown = document.getElementById(dropdownId);
-                if (!dropdown) {
-                    console.error(`Dropdown ${dropdownId} not found`);
-                    return;
-                }
+            const dropdown = document.getElementById(dropdownId);
+            if (dropdown) {
                 if (dropdown.style.display === 'block') {
                     dropdown.style.display = 'none';
                 } else {
-                    document.querySelectorAll('.amount-dropdown').forEach(dd => {
-                        dd.style.display = 'none';
-                    });
+                    document.querySelectorAll('.amount-dropdown').forEach(dd => dd.style.display = 'none');
                     dropdown.style.display = 'block';
                 }
-            } catch (error) {
-                console.error('Error in toggleDropdown:', error);
             }
         }
         
-        // Redirect to payment page
         function redirectToPayment(selectElement) {
-            try {
-                if (selectElement.value) {
-                    const selectedOption = selectElement.options[selectElement.selectedIndex];
-                    const paymentLink = selectedOption.getAttribute('data-link');
-                    if (paymentLink) {
-                        window.location.href = paymentLink;
-                    } else {
-                        console.error('Payment link not found for selected option');
-                    }
+            if (selectElement.value) {
+                const selectedOption = selectElement.options[selectElement.selectedIndex];
+                const paymentLink = selectedOption.getAttribute('data-link');
+                if (paymentLink) {
+                    window.location.href = paymentLink;
                 }
-            } catch (error) {
-                console.error('Error in redirectToPayment:', error);
             }
         }
 
-        // Handle logged-in state
         function showWelcome() {
-            try {
-                const authButtons = document.getElementById('authButtons');
-                const menuToggle = document.getElementById('menu-toggle');
-                
-                if (authButtons && menuToggle) {
-                    authButtons.style.display = 'none';
-                    menuToggle.style.display = 'none';
-                    console.log('Logged-in state applied: auth buttons and menu hidden');
-                } else {
-                    console.error('One or more elements for showWelcome not found');
-                }
-            } catch (error) {
-                console.error('Error in showWelcome:', error);
+            const authButtons = document.getElementById('authButtons');
+            const menuToggle = document.getElementById('menu-toggle');
+            if (authButtons && menuToggle) {
+                authButtons.style.display = 'none';
+                menuToggle.style.display = 'none';
             }
         }
         
-        // Close dropdowns and auth buttons on outside click
         document.addEventListener('click', function(event) {
-            try {
-                const authButtons = document.getElementById('authButtons');
-                const menuToggle = document.getElementById('menu-toggle');
-                if (!authButtons || !menuToggle) {
-                    console.error('authButtons or menuToggle not found in outside click handler');
-                    return;
-                }
+            const authButtons = document.getElementById('authButtons');
+            const menuToggle = document.getElementById('menu-toggle');
+            if (menuToggle && authButtons) {
                 if (!menuToggle.contains(event.target) && !authButtons.contains(event.target)) {
-                    authButtons.style.display = 'none';
                     authButtons.classList.remove('show');
-                    console.log('Outside click, authButtons hidden, display:', authButtons.style.display);
                 }
-                if (!event.target.matches('.invest-button') && !event.target.matches('.amount-dropdown')) {
-                    document.querySelectorAll('.amount-dropdown').forEach(dropdown => {
-                        dropdown.style.display = 'none';
-                    });
-                }
-            } catch (error) {
-                console.error('Error in outside click handler:', error);
+            }
+            if (!event.target.matches('.invest-button') && !event.target.matches('.amount-dropdown')) {
+                document.querySelectorAll('.amount-dropdown').forEach(dropdown => {
+                    dropdown.style.display = 'none';
+                });
             }
         });
 
-        // News sidebar slider
+        // News slider
         let slideIndex = 0;
         const slides = document.querySelectorAll('.slide');
         const slider = document.querySelector('.slider');
 
         function updateSlider() {
-            try {
-                if (!slider || slides.length === 0) {
-                    console.error('Slider or slides not found');
-                    return;
-                }
+            if (slider && slides.length > 0) {
                 const slideWidth = slides[0].offsetWidth;
                 slider.style.transform = `translateX(-${slideIndex * slideWidth}px)`;
-            } catch (error) {
-                console.error('Error in updateSlider:', error);
             }
         }
 
         function showNextSlide() {
-            try {
-                if (slides.length === 0) {
-                    console.error('No slides available');
-                    return;
-                }
+            if (slides.length > 0) {
                 slideIndex = (slideIndex + 1) % slides.length;
                 updateSlider();
-            } catch (error) {
-                console.error('Error in showNextSlide:', error);
             }
         }
 
-        // Chatbot functionality
+        // Chatbot
         function addMessage(content, type) {
-            try {
-                const chatbotBody = document.getElementById('chatbotBody');
-                if (!chatbotBody) {
-                    console.error('chatbotBody not found');
-                    return;
-                }
+            const chatbotBody = document.getElementById('chatbotBody');
+            if (chatbotBody) {
                 const message = document.createElement('div');
                 message.classList.add('chatbot-message', type);
                 message.innerHTML = content.replace(/\n/g, '<br>');
                 chatbotBody.appendChild(message);
                 chatbotBody.scrollTop = chatbotBody.scrollHeight;
-            } catch (error) {
-                console.error('Error in addMessage:', error);
             }
         }
 
         function handleUserInput() {
-            try {
-                const chatbotInput = document.getElementById('chatbotInput');
-                if (!chatbotInput) {
-                    console.error('chatbotInput not found');
-                    return;
-                }
-                const userInput = chatbotInput.value.trim();
-                if (!userInput || isNaN(userInput) || userInput < 1 || userInput > 8) {
-                    addMessage('Please enter a valid number between 1 and 8.', 'bot-message');
-                    chatbotInput.value = '';
-                    chatbotInput.focus();
-                    return;
-                }
+            const chatbotInput = document.getElementById('chatbotInput');
+            if (!chatbotInput) return;
 
-                addMessage(userInput, 'user-message');
+            const userInput = chatbotInput.value.trim();
+            if (!userInput || isNaN(userInput) || userInput < 1 || userInput > 8) {
+                addMessage('Please enter a valid number between 1 and 8.', 'bot-message');
                 chatbotInput.value = '';
-
-                const responses = {
-                    '1': `The Standard Plan is a 14-day investment option with amounts from $50 to $60. It offers a daily return of 7.15%, resulting in a total return of 100% after 14 days.<br>Type a number (1-8) to return to the main menu.`,
-                    '2': `The Premium Plan is a 30-day investment option with amounts from $70 to $100. It offers a daily return of 9.17%, resulting in a total return of 275% after 30 days.<br>Type a number (1-8) to return to the main menu.`,
-                    '3': `The Platinum Plan is a 21-day investment option with amounts from $500 to $10,000. It offers a daily return of 20%, resulting in a total return of 420% after 21 days.<br>Type a number (1-8) to return to the main menu.`,
-                    '4': `To invest, scroll to the Investment Plans section, choose a plan, click "Invest Now", select an amount from the dropdown, and you will be redirected to the payment page.<br>Type a number (1-8) to return to the main menu.`,
-                    '5': `Withdrawals are processed quickly after your investment period ends. Visit your profile to request withdrawals via Cryptocurrency or Bank Transfer.<br>Type a number (1-8) to return to the main menu.`,
-                    '6': `Key features include high returns through market analysis, a secure platform, fast withdrawals, transparent plans, and 24/7 customer support.<br>Type a number (1-8) to return to the main menu.`,
-                    '7': `Futures Trading is a leading investment platform specializing in commodities, currencies, and index futures. We offer transparent plans to grow your wealth securely.<br>Type a number (1-8) to return to the main menu.`,
-                    '8': `Contact customer service via email at futurestradinginvestment.org@gmail.com`
-                };
-
-                const response = responses[userInput];
-                if (response) addMessage(response, 'bot-message');
-                chatbotInput.focus();
-            } catch (error) {
-                console.error('Error in handleUserInput:', error);
+                return;
             }
+
+            addMessage(userInput, 'user-message');
+            chatbotInput.value = '';
+
+            const responses = {
+                '1': `The Standard Plan is a 14-day investment option with amounts from $50 to $60. It offers a daily return of 0.9%, resulting in a total return of 12.6%.<br>Type a number (1-8) to return to the main menu.`,
+                '2': `The Premium Plan is a 30-day investment option with amounts from $70 to $100. It offers a daily return of 1.9%, resulting in a total return of 57%.<br>Type a number (1-8) to return to the main menu.`,
+                '3': `The Platinum Plan is a 21-day investment option with amounts from $500 to $10,000. It offers a daily return of 3.8%, resulting in a total return of 79.8%.<br>Type a number (1-8) to return to the main menu.`,
+                '4': `To invest, scroll to the Investment Plans section, choose a plan, click "Invest Now", select an amount from the dropdown, and you will be redirected to the payment page.<br>Type a number (1-8) to return to the main menu.`,
+                '5': `Withdrawals are processed quickly after your investment period ends. Visit your profile to request withdrawals via Cryptocurrency or Bank Transfer.<br>Type a number (1-8) to return to the main menu.`,
+                '6': `Key features include high returns through market analysis, a secure platform, fast withdrawals, transparent plans, and 24/7 customer support.<br>Type a number (1-8) to return to the main menu.`,
+                '7': `Futures Trading is a leading investment platform specializing in commodities, currencies, and index futures. We offer transparent plans to grow your wealth securely.<br>Type a number (1-8) to return to the main menu.`,
+                '8': `Contact customer service via email at futurestradinginvestment.org@gmail.com`
+            };
+
+            const response = responses[userInput];
+            if (response) addMessage(response, 'bot-message');
         }
 
-        // Initialize page
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log('DOMContentLoaded fired');
+        // ───────────────────────────────────────────────
+        // PWA Service Worker Registration
+        // ───────────────────────────────────────────────
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered with scope:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.error('Service Worker registration failed:', error);
+                    });
+            });
+        }
 
-            // Menu toggle event listener
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMarquee();
+            setInterval(updateMarquee, 60000);
+            showOnlinePopup();
+            setInterval(showOnlinePopup, 120000);
+
             const menuToggle = document.getElementById('menu-toggle');
             if (menuToggle) {
-                menuToggle.addEventListener('click', (event) => {
-                    console.log('Menu toggle clicked');
-                    toggleAuthButtons();
-                });
-                menuToggle.addEventListener('touchstart', (event) => {
-                    console.log('Menu toggle touched');
-                    toggleAuthButtons();
-                });
-            } else {
-                console.error('menu-toggle element not found');
+                menuToggle.addEventListener('click', toggleAuthButtons);
             }
 
-            // Marquee and online popup
-            try {
-                updateMarquee();
-                setInterval(updateMarquee, 60000);
-                showOnlinePopup();
-                setInterval(showOnlinePopup, 120000);
-            } catch (error) {
-                console.error('Error in marquee or popup initialization:', error);
-            }
+            const chatbotToggle = document.getElementById('chatbotToggle');
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            const chatbotClose = document.getElementById('chatbotClose');
+            const chatbotSend = document.getElementById('chatbotSend');
+            const chatbotInput = document.getElementById('chatbotInput');
 
-            // Chatbot event listeners
-            try {
-                const chatbotToggle = document.getElementById('chatbotToggle');
-                const chatbotWindow = document.getElementById('chatbotWindow');
-                const chatbotClose = document.getElementById('chatbotClose');
-                const chatbotSend = document.getElementById('chatbotSend');
-                const chatbotInput = document.getElementById('chatbotInput');
-
-                if (chatbotToggle && chatbotWindow && chatbotClose && chatbotSend && chatbotInput) {
-                    chatbotToggle.addEventListener('click', () => {
-                        chatbotWindow.style.display = chatbotWindow.style.display === 'block' ? 'none' : 'block';
-                        if (chatbotWindow.style.display === 'block') {
-                            document.getElementById('chatbotBody').innerHTML = '<div class="chatbot-message bot-message">Hello! How can I assist you today? Please enter a number to select an option:<br>1. What is the Standard Plan?<br>2. What is the Premium Plan?<br>3. What is the Platinum Plan?<br>4. How do I invest?<br>5. How do I withdraw funds?<br>6. What are the key features of the platform?<br>7. About Futures Trading<br>8. How can I contact customer service?</div>';
-                            chatbotInput.focus();
-                        }
-                    });
-
-                    chatbotClose.addEventListener('click', () => {
-                        chatbotWindow.style.display = 'none';
-                    });
-
-                    chatbotSend.addEventListener('click', handleUserInput);
-                    chatbotInput.addEventListener('keypress', (e) => {
-                        if (e.key === 'Enter') handleUserInput();
-                    });
-                } else {
-                    console.error('One or more chatbot elements not found');
-                }
-            } catch (error) {
-                console.error('Error in chatbot initialization:', error);
-            }
-
-            // News sidebar slider
-            try {
-                window.addEventListener('resize', updateSlider);
-                setInterval(showNextSlide, 3000);
-                updateSlider();
-            } catch (error) {
-                console.error('Error in slider initialization:', error);
-            }
-
-            // Handle user login state
-            try {
-                const loggedInUser = localStorage.getItem('loggedInUser');
-                if (loggedInUser) {
-                    showWelcome();
-                } else {
-                    const menuToggle = document.getElementById('menu-toggle');
-                    const authButtons = document.getElementById('authButtons');
-                    if (menuToggle && authButtons) {
-                        menuToggle.style.display = 'flex';
-                        authButtons.style.display = 'none';
-                    } else {
-                        console.error('menuToggle or authButtons not found in login state check');
-                    }
-                }
-            } catch (error) {
-                console.error('Error in login state check:', error);
-            }
-
-            // Dynamic navigation active state
-            try {
-                const navItems = document.querySelectorAll('.nav-item');
-                const currentPage = window.location.pathname.split('/').pop() || 'home.html';
-                navItems.forEach(item => {
-                    item.classList.remove('active');
-                    if (item.getAttribute('href') === currentPage) {
-                        item.classList.add('active');
+            if (chatbotToggle && chatbotWindow && chatbotClose && chatbotSend && chatbotInput) {
+                chatbotToggle.addEventListener('click', () => {
+                    const isVisible = chatbotWindow.style.display === 'block';
+                    chatbotWindow.style.display = isVisible ? 'none' : 'block';
+                    if (!isVisible) {
+                        document.getElementById('chatbotBody').innerHTML = '<div class="chatbot-message bot-message">Hello! How can I assist you today? Please enter a number to select an option:<br>1. What is the Standard Plan?<br>2. What is the Premium Plan?<br>3. What is the Platinum Plan?<br>4. How do I invest?<br>5. How do I withdraw funds?<br>6. What are the key features of the platform?<br>7. About Futures Trading<br>8. How can I contact customer service?</div>';
+                        chatbotInput.focus();
                     }
                 });
-            } catch (error) {
-                console.error('Error in navigation active state:', error);
+
+                chatbotClose.addEventListener('click', () => {
+                    chatbotWindow.style.display = 'none';
+                });
+
+                chatbotSend.addEventListener('click', handleUserInput);
+                chatbotInput.addEventListener('keypress', e => {
+                    if (e.key === 'Enter') handleUserInput();
+                });
             }
+
+            window.addEventListener('resize', updateSlider);
+            setInterval(showNextSlide, 3000);
+            updateSlider();
+
+            const loggedInUser = localStorage.getItem('loggedInUser');
+            if (loggedInUser) {
+                showWelcome();
+            }
+
+            const navItems = document.querySelectorAll('.nav-item');
+            const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+            navItems.forEach(item => {
+                item.classList.toggle('active', item.getAttribute('href') === currentPage);
+            });
         });
     </script>
 </body>
