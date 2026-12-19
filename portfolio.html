@@ -668,26 +668,20 @@
         // Initialize user data or reset if admin config has changed
         function initializeUserData() {
             let userData = JSON.parse(localStorage.getItem('userData')) || {};
-            const currentUserEmail = localStorage.getItem('currentUser');
-            let users = JSON.parse(localStorage.getItem('users')) || [];
-            const user = users.find(u => u.email === currentUserEmail);
-
-            if (!user) {
-                window.location.href = 'login.html'; // Redirect to login if no user found
-                return;
-            }
+            if (!account) return;
 
             // Check if admin config has changed or force reset balances
-            if (userData.configKey !== configKey || !userData.resetBalances) {
+            if (userData.identityId !== account.id || userData.configKey !== configKey || !userData.resetBalances) {
                 // Reset user data with new admin config and zeroed balances
                 userData = {
-                    username: user.username || 'User', // Use username from registration
+                    identityId: account.id,
+                    username: account.username || 'User',
                     balance: 0, // Reset to 0
                     startDate: startDate,
                     daysElapsed: calculateDaysElapsed(startDate),
                     totalReturns: 0, // Reset to 0
                     dailyProfit: 0, // Reset to 0
-                    accountId: userData.accountId || 'ID-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                    accountId: (userData.identityId === account.id && userData.accountId) || 'ID-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
                     investmentAmount: investmentAmount,
                     returnPercentage: returnPercentage,
                     investmentDays: investmentDays,
@@ -741,8 +735,17 @@
         }
 
         // Initialize user data and update balance on page load
-        let userData = initializeUserData();
-        updateBalance();
+        let account;
+        let userData;
+        import('/assets/identity.js').then(async ({ getAccount }) => {
+            account = await getAccount();
+            if (!account) {
+                window.location.replace('login.html');
+                return;
+            }
+            userData = initializeUserData();
+            updateBalance();
+        }).catch(() => window.location.replace('login.html'));
 
         // Toggle slide menu
         function toggleMenu() {
@@ -797,6 +800,7 @@
         const errorMessage = document.getElementById('errorMessage');
         withdrawalForm.addEventListener('submit', function(e) {
             e.preventDefault(); // Prevent default form submission to handle validation first
+            if (!userData) return;
 
             const amount = parseFloat(document.getElementById('withdrawalAmount').value);
             const method = document.getElementById('withdrawalMethod').value;

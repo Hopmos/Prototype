@@ -281,15 +281,12 @@
             'usd-coin': 1
         };
 
-        // Load username from localStorage
         window.addEventListener('load', () => {
-            const currentUser = localStorage.getItem('currentUser'); // email
-            const users = JSON.parse(localStorage.getItem('users')) || [];
-            const user = users.find(u => u.email === currentUser);
-            if (user) {
-                document.getElementById('usernameInput').value = user.username;
-            }
-            selectCrypto('btc'); // Initialize with BTC
+            import('/assets/identity.js').then(async ({ getAccount }) => {
+                const user = await getAccount();
+                if (user) document.getElementById('usernameInput').value = user.username;
+            }).catch(() => {});
+            selectCrypto('btc');
         });
 
         function openPaymentMethod(method) {

@@ -1,0 +1,13 @@
+{
+  "name": "futurestrading",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/publish.mjs"
+  },
+  "dependencies": {
+    "@netlify/identity": "2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
