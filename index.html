@@ -1071,11 +1071,12 @@
             setInterval(showNextSlide, 3000);
             updateSlider();
 
-            import('/assets/identity.js').then(async ({ getAccount, handleAuthCallback }) => {
+            import('/assets/identity.js').then(async ({ getAccount, handleAuthCallback, requestWelcomeEmail }) => {
                 if (new URLSearchParams(window.location.hash.slice(1)).has('confirmation_token')) {
                     const status = document.getElementById('identityStatus');
                     try {
-                        await handleAuthCallback();
+                        const result = await handleAuthCallback();
+                        requestWelcomeEmail(result?.user);
                         status.textContent = 'Welcome! Your email is confirmed.';
                     } catch {
                         history.replaceState(null, '', location.pathname + location.search);

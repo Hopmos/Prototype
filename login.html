@@ -243,7 +243,7 @@
     </div>
 
     <script type="module">
-        import { login } from '/assets/identity.js';
+        import { login, requestWelcomeEmail } from '/assets/identity.js';
 
         const loginForm = document.getElementById('loginForm');
         const loginButton = loginForm.querySelector('button[type="submit"]');
@@ -254,7 +254,8 @@
             loginButton.disabled = true;
             message.style.display = 'none';
             try {
-                await login(document.getElementById('email').value.trim(), document.getElementById('password').value);
+                const user = await login(document.getElementById('email').value.trim(), document.getElementById('password').value);
+                requestWelcomeEmail(user);
                 window.location.assign('index.html');
             } catch {
                 message.textContent = 'Unable to sign in. Check your email and password, and confirm your email if you just signed up.';

@@ -615,10 +615,11 @@
                     phone: value('phone'),
                     gender: value('gender'),
                     country: value('country'),
+                    welcomeEmail: true,
                 });
                 registerForm.reset();
                 registerForm.hidden = true;
-                if (account.emailVerified) {
+                if (account.confirmedAt) {
                     document.getElementById('signupTitle').textContent = 'Welcome! Your account is ready.';
                     document.getElementById('signupMessage').textContent = 'You can sign in now.';
                 }

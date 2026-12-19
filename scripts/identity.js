@@ -2,9 +2,15 @@ import { getUser } from '@netlify/identity';
 
 export { handleAuthCallback, login, logout, signup, updateUser } from '@netlify/identity';
 
+export function requestWelcomeEmail(user) {
+    if (user?.confirmedAt && user.userMetadata?.welcomeEmail === true) {
+        void fetch('/api/welcome-email', { method: 'POST', keepalive: true }).catch(() => {});
+    }
+}
+
 export async function getAccount() {
     const user = await getUser();
-    if (!user || !user.emailVerified) return null;
+    if (!user?.confirmedAt) return null;
 
     const metadata = user.userMetadata ?? {};
     return {
