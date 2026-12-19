@@ -657,6 +657,7 @@
             </div>
         </div>
     </header>
+    <p id="identityStatus" role="status" hidden></p>
 
     <section class="news-section">
         <div class="container">
@@ -1070,10 +1071,21 @@
             setInterval(showNextSlide, 3000);
             updateSlider();
 
-            const loggedInUser = localStorage.getItem('loggedInUser');
-            if (loggedInUser) {
-                showWelcome();
-            }
+            import('/assets/identity.js').then(async ({ getAccount, handleAuthCallback, requestWelcomeEmail }) => {
+                if (new URLSearchParams(window.location.hash.slice(1)).has('confirmation_token')) {
+                    const status = document.getElementById('identityStatus');
+                    try {
+                        const result = await handleAuthCallback();
+                        requestWelcomeEmail(result?.user);
+                        status.textContent = 'Welcome! Your email is confirmed.';
+                    } catch {
+                        history.replaceState(null, '', location.pathname + location.search);
+                        status.textContent = 'This confirmation link could not be used. If you already confirmed your email, sign in.';
+                    }
+                    status.hidden = false;
+                }
+                if (await getAccount()) showWelcome();
+            }).catch(() => {});
 
             const navItems = document.querySelectorAll('.nav-item');
             const currentPage = window.location.pathname.split('/').pop() || 'index.html';

@@ -203,7 +203,7 @@
     <div class="form-container">
         <div class="form-box">
             <h2>Login to Your Account</h2>
-            <form id="loginForm" onsubmit="return validateForm(event)">
+            <form id="loginForm" method="POST">
                 <div class="form-group">
                     <label for="email">Email Address</label>
                     <input type="email" id="email" name="email" required placeholder="Enter your email">
@@ -211,10 +211,10 @@
                 </div>
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    <input type="password" id="password" autocomplete="current-password" required placeholder="Enter your password">
                     <div id="passwordError" class="error"></div>
                 </div>
-                <button type="submit">Login</button>
+                <button type="submit" disabled>Login</button>
                 <div id="successMessage" class="success">Login successful! Redirecting...</div>
                 <div class="links">
                     <a href="forgot-password.html">Forgot Password?</a>
@@ -242,53 +242,28 @@
         </a>
     </div>
 
-    <script>
-        function validateForm(event) {
+    <script type="module">
+        import { login, requestWelcomeEmail } from '/assets/identity.js';
+
+        const loginForm = document.getElementById('loginForm');
+        const loginButton = loginForm.querySelector('button[type="submit"]');
+        const message = document.getElementById('emailError');
+        message.setAttribute('role', 'alert');
+        loginForm.addEventListener('submit', async (event) => {
             event.preventDefault();
-            let isValid = true;
-
-            document.querySelectorAll('.error').forEach(error => {
-                error.style.display = 'none';
-                error.textContent = '';
-            });
-            document.getElementById('successMessage').style.display = 'none';
-
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                document.getElementById('emailError').textContent = 'Please enter a valid email address.';
-                document.getElementById('emailError').style.display = 'block';
-                isValid = false;
+            loginButton.disabled = true;
+            message.style.display = 'none';
+            try {
+                const user = await login(document.getElementById('email').value.trim(), document.getElementById('password').value);
+                requestWelcomeEmail(user);
+                window.location.assign('index.html');
+            } catch {
+                message.textContent = 'Unable to sign in. Check your email and password, and confirm your email if you just signed up.';
+                message.style.display = 'block';
+                loginButton.disabled = false;
             }
-
-            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/;
-            if (!passwordRegex.test(password)) {
-                document.getElementById('passwordError').textContent = 'Password must contain at least one uppercase letter, one lowercase letter, one special character, and be at least 8 characters long.';
-                document.getElementById('passwordError').style.display = 'block';
-                isValid = false;
-            }
-
-            if (isValid) {
-                let users = JSON.parse(localStorage.getItem('users')) || [];
-                const user = users.find(u => u.email === email && u.password === password);
-                if (user) {
-                    localStorage.setItem('currentUser', email);
-                    localStorage.setItem('loggedInUser', user.username);
-                    document.getElementById('successMessage').style.display = 'block';
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 1500);
-                } else {
-                    document.getElementById('emailError').textContent = 'Invalid email or password.';
-                    document.getElementById('emailError').style.display = 'block';
-                    isValid = false;
-                }
-            }
-
-            return isValid;
-        }
+        });
+        loginButton.disabled = false;
     </script>
 </body>
 </html>

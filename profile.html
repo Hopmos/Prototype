@@ -298,63 +298,46 @@
             slideMenu.classList.toggle('active');
         }
 
-        function logout() {
-            localStorage.removeItem('currentUser');
-            localStorage.removeItem('loggedInUser');
-            window.location.href = 'login.html';
+        const identity = import('/assets/identity.js');
+        const account = identity.then(({ getAccount }) => getAccount());
+
+        async function logout() {
+            const client = await identity;
+            await client.logout();
+            window.location.assign('login.html');
         }
 
-        function loadProfile() {
-            const currentUserEmail = localStorage.getItem('currentUser');
-            if (currentUserEmail) {
-                let users = JSON.parse(localStorage.getItem('users')) || [];
-                const user = users.find(u => u.email === currentUserEmail);
-                if (user) {
-                    document.getElementById('firstName').textContent = user.firstName;
-                    document.getElementById('lastName').textContent = user.lastName;
-                    document.getElementById('username').textContent = user.username;
-                    document.getElementById('email').textContent = user.email;
-                    document.getElementById('phone').textContent = user.phone;
-                    document.getElementById('gender').textContent = user.gender;
-                    document.getElementById('country').textContent = user.country;
-                    document.getElementById('portfolioLink').href = `portfolio.html`;
-
-                    if (user.profilePic) {
-                        document.getElementById('profilePic').src = user.profilePic;
-                    } else {
-                        document.getElementById('profilePic').src = 'https://www.vecteezy.com/vector-art/9292244-default-avatar-icon-vector-of-social-media-user/preview';
-                    }
-                } else {
-                    window.location.href = 'login.html';
-                }
-            } else {
-                window.location.href = 'login.html';
+        account.then((user) => {
+            if (!user) {
+                window.location.replace('login.html');
+                return;
             }
-        }
-
-        function saveProfilePic(base64) {
-            const currentUserEmail = localStorage.getItem('currentUser');
-            if (currentUserEmail) {
-                let users = JSON.parse(localStorage.getItem('users')) || [];
-                const userIndex = users.findIndex(u => u.email === currentUserEmail);
-                if (userIndex !== -1) {
-                    users[userIndex].profilePic = base64;
-                    localStorage.setItem('users', JSON.stringify(users));
-                }
+            for (const field of ['firstName', 'lastName', 'username', 'email', 'phone', 'gender', 'country']) {
+                document.getElementById(field).textContent = user[field] || '';
             }
-        }
-
-        window.addEventListener('load', loadProfile);
+            if (typeof user.profilePic === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(user.profilePic)) {
+                document.getElementById('profilePic').src = user.profilePic;
+            }
+        }).catch(() => window.location.replace('login.html'));
 
         document.getElementById('uploadInput').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function(event) {
+                reader.onload = async function(event) {
                     const base64 = event.target.result;
-                    document.getElementById('profilePic').src = base64;
-                    saveProfilePic(base64);
                     const successDiv = document.getElementById('uploadSuccess');
+                    try {
+                        if (!await account || !/^data:image\/(png|jpeg|webp);base64,/.test(base64)) {
+                            throw new Error('Unsupported image');
+                        }
+                        const { updateUser } = await identity;
+                        await updateUser({ data: { avatar_url: base64 } });
+                        document.getElementById('profilePic').src = base64;
+                        successDiv.textContent = 'Successful upload!';
+                    } catch {
+                        successDiv.textContent = 'Could not save the image. Try a smaller PNG, JPEG, or WebP.';
+                    }
                     successDiv.style.display = 'block';
                     setTimeout(() => {
                         successDiv.style.display = 'none';

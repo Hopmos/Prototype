@@ -226,8 +226,7 @@
     <div class="form-container">
         <div class="form-box">
             <h2>Create Your Investment Account</h2>
-            <form id="registerForm" name="investment-registration" method="POST" data-netlify="true" onsubmit="handleSubmit(event)">
-                <input type="hidden" name="form-name" value="investment-registration" />
+            <form id="registerForm" method="POST">
                 <div class="form-group">
                     <label for="firstName">First Name</label>
                     <input type="text" id="firstName" name="firstName" required placeholder="Enter your first name">
@@ -260,13 +259,13 @@
                 </div>
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required placeholder="Create a password">
+                    <input type="password" id="password" autocomplete="new-password" required placeholder="Create a password">
                     <div id="passwordError" class="error">Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters.</div>
                     <div class="hint">Password must include at least 8 characters, with a combination of uppercase and lowercase letters, numbers, and special characters (e.g., !@#$%^&*).</div>
                 </div>
                 <div class="form-group">
                     <label for="confirmPassword">Confirm Password</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm your password">
+                    <input type="password" id="confirmPassword" autocomplete="new-password" required placeholder="Confirm your password">
                     <div id="confirmPasswordError" class="error">Passwords do not match.</div>
                 </div>
                 <div class="form-group">
@@ -479,7 +478,8 @@
                     </select>
                     <div id="countryError" class="error">Please select a country.</div>
                 </div>
-                <button type="submit">Register</button>
+                <button type="submit" disabled>Register</button>
+                <p id="signupError" class="error" role="alert"></p>
                 <div class="terms">
                     By registering, you agree to our <a href="terms of service.html">Terms of Service</a> and <a href="Privacy Policy.html">Privacy Policy</a>.
                 </div>
@@ -489,8 +489,9 @@
             </form>
             <div id="thankYouModal" class="modal">
                 <div class="modal-content">
-                    <h3>Thank You!</h3>
-                    <p>Your registration has been submitted successfully. You will be redirected to the homepage.</p>
+                    <h3 id="signupTitle" tabindex="-1">Welcome! Check your inbox.</h3>
+                    <p id="signupMessage">Look for a welcome email with a link to confirm your account. If it doesn’t arrive, check your spam folder.</p>
+                    <a href="login.html">Go to login</a>
                 </div>
             </div>
         </div>
@@ -511,7 +512,9 @@
         </a>
     </div>
 
-    <script>
+    <script type="module">
+        import { signup } from '/assets/identity.js';
+
         function validateForm() {
             let isValid = true;
             document.querySelectorAll('.error').forEach(error => error.style.display = 'none');
@@ -529,13 +532,8 @@
             }
 
             const username = document.getElementById('username').value;
-            let users = JSON.parse(localStorage.getItem('users')) || [];
             if (username.length < 3) {
                 document.getElementById('usernameError').textContent = 'Please enter a valid username (at least 3 characters).';
-                document.getElementById('usernameError').style.display = 'block';
-                isValid = false;
-            } else if (users.some(u => u.username === username)) {
-                document.getElementById('usernameError').textContent = 'Username already taken.';
                 document.getElementById('usernameError').style.display = 'block';
                 isValid = false;
             }
@@ -543,10 +541,6 @@
             const email = document.getElementById('email').value;
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(email)) {
-                document.getElementById('emailError').style.display = 'block';
-                isValid = false;
-            } else if (users.some(u => u.email === email)) {
-                document.getElementById('emailError').textContent = 'Email already registered.';
                 document.getElementById('emailError').style.display = 'block';
                 isValid = false;
             }
@@ -605,51 +599,41 @@
             return isValid;
         }
 
-        function handleSubmit(event) {
+        const registerForm = document.getElementById('registerForm');
+        const registerButton = registerForm.querySelector('button[type="submit"]');
+        registerForm.addEventListener('submit', async (event) => {
             event.preventDefault();
-            const form = event.target;
+            if (!validateForm()) return;
 
-            if (validateForm()) {
-                const user = {
-                    firstName: document.getElementById('firstName').value,
-                    lastName: document.getElementById('lastName').value,
-                    username: document.getElementById('username').value,
-                    email: document.getElementById('email').value,
-                    phone: document.getElementById('phone').value,
-                    dob: document.getElementById('dob').value,
-                    password: document.getElementById('password').value,
-                    gender: document.getElementById('gender').value,
-                    country: document.getElementById('country').value,
-                    profilePic: ''
-                };
-
-                let users = JSON.parse(localStorage.getItem('users')) || [];
-                users.push(user);
-                localStorage.setItem('users', JSON.stringify(users));
-                localStorage.setItem('currentUser', user.email);
-                localStorage.setItem('loggedInUser', user.username);
-
-                const formData = new FormData(form);
-                fetch('/', {
-                    method: 'POST',
-                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                    body: new URLSearchParams(formData).toString()
-                })
-                .then(() => {
-                    document.getElementById('thankYouModal').style.display = 'flex';
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 3000);
-                })
-                .catch((error) => {
-                    console.error('Form submission error:', error);
-                    document.getElementById('thankYouModal').style.display = 'flex';
-                    setTimeout(() => {
-                        window.location.href = 'index.html';
-                    }, 3000);
+            registerButton.disabled = true;
+            const value = (id) => document.getElementById(id).value;
+            try {
+                const account = await signup(value('email').trim(), value('password'), {
+                    firstName: value('firstName').trim(),
+                    lastName: value('lastName').trim(),
+                    username: value('username').trim(),
+                    phone: value('phone'),
+                    gender: value('gender'),
+                    country: value('country'),
+                    welcomeEmail: true,
                 });
+                registerForm.reset();
+                registerForm.hidden = true;
+                if (account.confirmedAt) {
+                    document.getElementById('signupTitle').textContent = 'Welcome! Your account is ready.';
+                    document.getElementById('signupMessage').textContent = 'You can sign in now.';
+                }
+                document.getElementById('thankYouModal').style.display = 'flex';
+                document.getElementById('signupTitle').focus();
+            } catch {
+                const message = document.getElementById('signupError');
+                message.textContent = 'Could not complete signup. If you already have an account, try signing in; otherwise, try again.';
+                message.style.display = 'block';
+            } finally {
+                registerButton.disabled = false;
             }
-        }
+        });
+        registerButton.disabled = false;
     </script>
 </body>
 </html>
